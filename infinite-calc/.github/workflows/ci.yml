@@ -1,0 +1,73 @@
+name: Infinite Calc CI
+
+on: push
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CLI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make libcriterion-dev gcovr llvm libclang-rt-dev clang-tidy
+
+      - name: Build CLI
+        run: make -C cli
+
+      - name: Run CLI tests
+        run: make -C cli tests_run
+
+      - name: Run CLI lint
+        run: make -C cli lint
+
+  gui:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js 24
+        run: |
+          curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource_setup.sh
+          sudo -E bash /tmp/nodesource_setup.sh
+          sudo apt-get install -y nodejs
+          node --version
+          npm --version
+
+      - name: Install GUI dependencies
+        run: npm ci
+        working-directory: gui
+
+      - name: Build GUI
+        run: npm run build
+        working-directory: gui
+
+      - name: Run GUI tests
+        run: npm test
+        working-directory: gui
+
+      - name: Run GUI lint
+        run: npm run lint
+        working-directory: gui
+
+  mirror:
+    needs: [cli, gui]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror repository
+        uses: yesolutions/mirror-action@master
+        with:
+          REMOTE: ${{ secrets.MIRROR_URL }}
+          GIT_USERNAME: ${{ secrets.MIRROR_USERNAME }}
+          GIT_PASSWORD: ${{ secrets.MIRROR_TOKEN }}
