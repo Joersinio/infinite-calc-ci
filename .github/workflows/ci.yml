@@ -16,13 +16,13 @@ jobs:
           sudo apt-get install -y clang make libcriterion-dev gcovr llvm libclang-rt-dev clang-tidy
 
       - name: Build CLI
-        run: make -C cli
+        run: make -C infinite-calc/cli
 
       - name: Run CLI tests
-        run: make -C cli tests_run
+        run: make -C infinite-calc/cli tests_run
 
       - name: Run CLI lint
-        run: make -C cli lint
+        run: make -C infinite-calc/cli lint
 
   gui:
     runs-on: ubuntu-latest
@@ -41,19 +41,19 @@ jobs:
 
       - name: Install GUI dependencies
         run: npm ci
-        working-directory: gui
+        working-directory: infinite-calc/gui
 
       - name: Build GUI
         run: npm run build
-        working-directory: gui
+        working-directory: infinite-calc/gui
 
       - name: Run GUI tests
         run: npm test
-        working-directory: gui
+        working-directory: infinite-calc/gui
 
       - name: Run GUI lint
         run: npm run lint
-        working-directory: gui
+        working-directory: infinite-calc/gui
 
   mirror:
     needs: [cli, gui]
