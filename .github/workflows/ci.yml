@@ -93,11 +93,22 @@ jobs:
               exit 1
           fi
 
-          echo "Preparation de l'authentification"
-          AUTH=$(printf '%s:%s' "$MIRROR_USERNAME" "$MIRROR_TOKEN" | base64 -w 0)
+          echo "Verification du token avec l'API GitHub"
 
-          echo "Test d'acces au depot miroir"
-          git -c http.extraheader="AUTHORIZATION: basic $AUTH" ls-remote "$MIRROR_URL"
+          HTTP_CODE=$(curl -sS -o /tmp/repo.json -w "%{http_code}" \
+            -H "Authorization: Bearer $MIRROR_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/Joersinio/infinite-calc-mirror)
+
+          echo "Code HTTP : $HTTP_CODE"
+
+          if [ "$HTTP_CODE" = "200" ]; then
+              echo "Token valide et acces au depot confirme"
+          else
+              echo "Echec de verification du token"
+              cat /tmp/repo.json
+              exit 1
+          fi
 
       - name: Mirror repository
         env:
