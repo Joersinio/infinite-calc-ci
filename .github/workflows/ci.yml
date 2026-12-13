@@ -66,8 +66,12 @@ jobs:
           fetch-depth: 0
 
       - name: Mirror repository
-        uses: yesolutions/mirror-action@master
-        with:
-          REMOTE: ${{ secrets.MIRROR_URL }}
-          GIT_USERNAME: ${{ secrets.MIRROR_USERNAME }}
-          GIT_PASSWORD: ${{ secrets.MIRROR_TOKEN }}
+        env:
+          MIRROR_URL: ${{ secrets.MIRROR_URL }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          git remote add mirror "$MIRROR_URL"
+
+          AUTH=$(printf 'x-access-token:%s' "$MIRROR_TOKEN" | base64 -w 0)
+
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push --force --prune mirror 'refs/remotes/origin/*:refs/heads/*' --tags
